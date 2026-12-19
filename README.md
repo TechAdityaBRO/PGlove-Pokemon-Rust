@@ -1,6 +1,6 @@
 # PGlove — A Browser With A New Generation
 
-The PGlove desktop browser: a real, standalone browser app built with **Tauri 2 (Rust + WebView2)**.
+The PGlove desktop browser: a real, standalone browser app built with **Tauri 2 (Rust + Chromium-based Microsoft Edge WebView2 on Windows)**.
 First theme: **Pokémon (v1.0.4)**. Made for Windows, made in India 🇮🇳.
 
 Every tab is its own embedded WebView2 webview inside one window, so tabs keep
@@ -20,7 +20,7 @@ real per-tab history, cookies and state — just like a real browser.
 
 - Rust toolchain (MSVC): `winget install Rustlang.Rustup` + **Visual Studio Build Tools**
   with the "Desktop development with C++" workload
-- WebView2 Runtime (preinstalled on Windows 10/11)
+- Microsoft Edge WebView2 Runtime (Chromium-based; preinstalled on most Windows 10/11 systems)
 - Node.js 18+ (for the frontend build + Tauri CLI)
 
 ## Run it
