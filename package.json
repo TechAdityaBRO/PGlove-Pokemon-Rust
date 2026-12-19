@@ -6,8 +6,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "tauri": "tauri",
-    "dev": "tauri dev",
-    "icons": "powershell -ExecutionPolicy Bypass -File scripts/make-icons.ps1"
+    "dev": "tauri dev"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.5.0"
