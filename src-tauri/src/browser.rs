@@ -242,7 +242,11 @@ pub async fn close_tab(
         let mut tabs = state.tabs.lock().unwrap();
         let idx = match tabs.iter().position(|t| t.id == id) {
             Some(i) => i,
-            None => return Ok(snapshot(&state)),
+            None => {
+                // Release the tabs lock before snapshot() tries to acquire it.
+                drop(tabs);
+                return Ok(snapshot(&state));
+            }
         };
         let was_active = state.active.lock().unwrap().as_deref() == Some(id.as_str());
         tabs.remove(idx);
