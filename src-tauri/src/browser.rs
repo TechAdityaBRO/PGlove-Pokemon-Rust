@@ -277,6 +277,13 @@ pub async fn activate_tab(
     state: State<'_, BrowserState>,
     id: String,
 ) -> Result<(), String> {
+    let exists = state.tabs.lock().unwrap().iter().any(|tab| tab.id == id);
+    if !exists {
+        return Err("no such tab".into());
+    }
+    if app.get_webview_window(&id).is_none() {
+        return Err("tab webview is unavailable".into());
+    }
     activate_webviews(&app, &state, &id)?;
     emit_state(&app, &state);
     Ok(())
