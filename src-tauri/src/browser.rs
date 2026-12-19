@@ -95,8 +95,10 @@ fn webview_url_for(input: &str) -> WebviewUrl {
         format!("https://{input}")
     };
     match url::Url::parse(&with_scheme) {
-        Ok(u) => WebviewUrl::External(u),
-        Err(_) => WebviewUrl::App("start.html".into()),
+        Ok(u) if matches!(u.scheme(), "http" | "https") && u.host_str().is_some() => {
+            WebviewUrl::External(u)
+        }
+        _ => WebviewUrl::App("start.html".into()),
     }
 }
 
@@ -260,7 +262,7 @@ pub async fn close_tab(
     }
 
     if state.tabs.lock().unwrap().is_empty() {
-        let _ = spawn_tab(&app, &state, None);
+        spawn_tab(&app, &state, None)?;
     } else if let Some(n) = activate_next {
         let _ = activate_webviews(&app, &state, &n);
     }
@@ -290,8 +292,12 @@ pub async fn navigate(
     let wv = app.get_webview_window(&id).ok_or("no such tab")?;
     match webview_url_for(&url) {
         WebviewUrl::External(u) => {
-            update_tab(&app, &id, Some(url), None, Some(true));
-            wv.navigate(u).map_err(|e| e.to_string())
+            update_tab(&app, &id, Some(u.to_string()), None, Some(true));
+            if let Err(error) = wv.navigate(u) {
+                update_tab(&app, &id, None, None, Some(false));
+                return Err(error.to_string());
+            }
+            Ok(())
         }
         WebviewUrl::App(path) => {
             update_tab(&app, &id, Some("start".into()), None, Some(true));
@@ -330,7 +336,9 @@ pub async fn reload_tab(app: AppHandle, id: String) -> Result<(), String> {
 
 #[tauri::command]
 pub async fn stop_loading(app: AppHandle, id: String) -> Result<(), String> {
-    eval_active(&app, &id, "window.stop()")
+    eval_active(&app, &id, "window.stop()")?;
+    update_tab(&app, &id, None, None, Some(false));
+    Ok(())
 }
 
 /// Keeps every tab's webview sized to the content area (below the chrome).
@@ -390,4 +398,29 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running PGlove");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_input_opens_start_page() {
+        assert!(matches!(webview_url_for(""), WebviewUrl::App(_)));
+        assert!(matches!(webview_url_for("start"), WebviewUrl::App(_)));
+    }
+
+    #[test]
+    fn plain_host_uses_https() {
+        match webview_url_for("example.com") {
+            WebviewUrl::External(url) => assert_eq!(url.as_str(), "https://example.com/"),
+            _ => panic!("expected external HTTPS URL"),
+        }
+    }
+
+    #[test]
+    fn unsupported_schemes_do_not_open_as_external_pages() {
+        assert!(matches!(webview_url_for("file:///etc/passwd"), WebviewUrl::App(_)));
+        assert!(matches!(webview_url_for("javascript:alert(1)"), WebviewUrl::App(_)));
+    }
 }
