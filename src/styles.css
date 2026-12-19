@@ -172,7 +172,7 @@ html, body {
 .tool-btn:hover { background: rgba(255, 255, 255, 0.16); box-shadow: 0 0 12px rgba(255, 255, 255, 0.08); }
 .tool-btn:active { transform: scale(0.9); }
 
-#addr-wrap {
+#address-wrap {
   position: relative;
   flex: 1;
   display: flex;
