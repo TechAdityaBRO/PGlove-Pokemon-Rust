@@ -16,6 +16,10 @@ real per-tab history, cookies and state — just like a real browser.
 - Pokémon-themed chrome + a Poké-style start/new-tab page
 - DSL-free frontend: plain HTML/CSS/JS bundled with esbuild
 
+## Browser engine
+
+On Windows, PGlove uses **Microsoft Edge WebView2**, which is powered by the **Chromium** engine. This provides Chromium-compatible page rendering without bundling a separate full Chromium browser binary. A standalone Chromium/CEF backend for Linux or macOS is not currently implemented.
+
 ## Requirements (Windows)
 
 - Rust toolchain (MSVC): `winget install Rustlang.Rustup` + **Visual Studio Build Tools**
