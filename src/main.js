@@ -196,6 +196,9 @@ addressInput.addEventListener('keydown', (e) => {
     if (url) navigate(activeId, url);
     addressInput.blur();
   } else if (e.key === 'Escape') {
+    // Escape in the address bar cancels editing; don't also stop page loading.
+    e.preventDefault();
+    e.stopPropagation();
     addressInput.blur();
   }
 });
